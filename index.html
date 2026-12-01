@@ -484,4 +484,118 @@ rows.innerHTML=cart.map((x,i)=>`
 <tr>
 <td>${safe(x.name)}</td>
 <td>${x.qty}</td>
-<td>${money(x.price
+<td>${money(x.price)}</td>
+</tr>
+`).join("")}
+</table>
+<hr>
+<h3 style="text-align:right">Total: ${money(b.total)}</h3>
+<center><p>Thank you for shopping!</p></center>
+</div>
+`;
+window.print();
+receipt.classList.add("hidden");
+}
+/* DASHBOARD */
+function renderDashboard(){
+const sold=bills.reduce((s,b)=>s+b.items.reduce((n,x)=>n+x.qty,0),0);
+const profit=bills.reduce((s,b)=>s+b.profit,0);
+const sales=bills.reduce((s,b)=>s+b.total,0);
+const today=new Date().toDateString();
+const todayProfit=bills
+.filter(b=>new Date(b.date).toDateString()===today)
+.reduce((s,b)=>s+b.profit,0);
+document.getElementById("totalProducts").textContent=products.length;
+document.getElementById("stockLeft").textContent=products.reduce((s,p)=>s+p.qty,0);
+document.getElementById("itemsSold").textContent=sold;
+document.getElementById("totalProfit").textContent=money(profit);
+document.getElementById("todayProfit").textContent=money(todayProfit);
+document.getElementById("totalSales").textContent=money(sales);
+const alerts=products.filter(p=>p.qty<=Number(p.low||5));
+document.getElementById("lowAlerts").innerHTML=alerts.map(p=>
+`<div class="product-card">⚠️ <b>${safe(p.name)}</b> — only ${p.qty} left</div>`
+).join("")||'<div class="empty">No low-stock alerts.</div>';
+const counts={};
+bills.forEach(b=>{
+b.items.forEach(x=>{
+counts[x.name]=(counts[x.name]||0)+x.qty;
+});
+});
+const best=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+document.getElementById("bestSeller").textContent=
+best?best[0]+" — "+best[1]+" sold":"No sales yet";
+}
+/* BACKUP */
+function downloadBackup(){
+const data={
+shopName:shopAccount.name,
+products:products,
+bills:bills,
+billCounter:billCounter
+};
+const blob=new Blob([JSON.stringify(data,null,2)],{
+type:"application/json"
+});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="hisab-"+shopAccount.name.replace(/[^a-z0-9]/gi,"-")+"-backup.json";
+a.click();
+URL.revokeObjectURL(url);
+document.getElementById("backupMessage").textContent="Backup downloaded.";
+}
+function restoreBackup(){
+const file=document.getElementById("restoreFile").files[0];
+if(!file){
+alert("Choose a backup file first.");
+return;
+}
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const data=JSON.parse(reader.result);
+if(!Array.isArray(data.products)||!Array.isArray(data.bills)){
+throw new Error("Invalid backup");
+}
+if(!confirm("Replace this shop's current data with the backup?")){
+return;
+}
+products=data.products;
+bills=data.bills;
+billCounter=Number(data.billCounter)||1;
+saveData();
+renderAll();
+document.getElementById("backupMessage").textContent=
+"Backup restored successfully.";
+}catch(e){
+alert("This backup file is invalid.");
+}
+};
+reader.readAsText(file);
+}
+/* RENDER */
+function renderAll(){
+if(!shopAccount)return;
+renderDashboard();
+renderStock();
+renderProductSelect();
+renderCart();
+renderBills();
+}
+/* STARTUP */
+loadAccounts();
+setLanguage("en");
+// Keep the login screen visible when the website first opens.
+document.getElementById("loginScreen").classList.remove("hidden");
+document.getElementById("createScreen").classList.add("hidden");
+document.getElementById("mainApp").classList.add("hidden");
+// Allow pressing Enter to log in.
+document.getElementById("loginPin").addEventListener("keydown",function(e){
+if(e.key==="Enter")doLogin();
+});
+document.getElementById("loginShop").addEventListener("keydown",function(e){
+if(e.key==="Enter")doLogin();
+});
+</script>
+</body>
+</html>
