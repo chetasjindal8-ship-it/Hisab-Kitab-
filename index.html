@@ -1,0 +1,487 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Hisab - Shop Manager</title> <style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f4f2fb;color:#252238} button,input,select{font:inherit} button{cursor:pointer;border:0} .hidden{display:none!important}
+/* LOGIN */ .login-screen{ min-height:100vh;display:flex;align-items:center;justify-content:center; padding:24px 15px; background:linear-gradient(140deg,#7028dc,#426de0 58%,#82b9bd) } .login-card{ width:100%;max-width:510px;background:white;border-radius:36px; padding:40px 30px;text-align:center; box-shadow:0 20px 55px #25205a35 } .logo{font-size:62px} .brand{font-size:42px;color:#7135c7;margin:0} .tagline{font-size:18px;color:#888;margin:10px 0 30px} .languages{display:flex;gap:10px;margin-bottom:25px} .languages button{ flex:1;padding:16px 4px;border:2px solid #e5e1ed;border-radius:17px; background:#faf9fd;color:#555;font-weight:bold } .languages button.active{background:#eee5ff;border-color:#8a54db;color:#7135c7} .field{text-align:left;margin:17px 0} .field label{display:block;color:#666;margin-bottom:8px} .field input{ width:100%;padding:18px;border:2px solid #e4e1eb; border-radius:16px;background:#faf9fd;outline:none;font-size:18px } .field input:focus{border-color:#8a54db} .primary{ width:100%;padding:18px;border-radius:17px;color:white;font-size:19px; background:linear-gradient(100deg,#7130d6,#a16ce4);margin-top:8px } .create-link{display:inline-block;margin-top:22px;color:#7135c7;font-size:18px} .error{color:#d22;margin-top:12px;min-height:20px} .small-note{font-size:12px;color:#999;margin-top:18px;line-height:1.5}
+/* MAIN APP */ .app{max-width:1100px;margin:auto;padding:16px} .topbar{ background:white;padding:17px 20px;border-radius:18px;display:flex; align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap; box-shadow:0 4px 18px #2221;margin-bottom:15px } .topbar h2{margin:0;color:#7135c7} .nav{display:flex;gap:8px;overflow-x:auto;padding:5px 0 12px} .nav button{ white-space:nowrap;background:white;color:#555;border-radius:12px; padding:12px 15px;font-weight:bold } .nav button.active{background:#7135d6;color:white} .page{ background:white;border-radius:18px;padding:20px;margin-bottom:18px; box-shadow:0 4px 18px #2221 } .page h2{margin-top:0} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px} .stat{background:#f4efff;border-radius:15px;padding:18px} .stat small{color:#777} .stat h2{margin:10px 0 0;color:#7135c7} .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px} .form-grid input,.form-grid select,.search{ width:100%;padding:13px;border:1px solid #ddd;border-radius:10px; background:white;min-width:0 } .action{padding:12px 17px;border-radius:10px;background:#7135d6;color:white;margin:5px 4px 5px 0} .action.secondary{background:#eee8f8;color:#59309b} .action.danger{background:#d94747;color:white} .table-wrap{overflow-x:auto} table{border-collapse:collapse;width:100%;min-width:550px} th,td{padding:12px 9px;border-bottom:1px solid #eee;text-align:left} th{background:#f5f1fb} .empty{padding:25px;text-align:center;color:#888} .notice{padding:12px;background:#fff5d9;border-radius:10px;color:#765500;line-height:1.5} .product-list{display:grid;gap:10px} .product-card{padding:13px;border:1px solid #eee;border-radius:12px} .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .row>*{flex:1} .total{font-size:23px;color:#7135c7;font-weight:bold} @media(max-width:480px){ .login-card{padding:32px 21px;border-radius:30px} .brand{font-size:38px} .languages button{font-size:15px;padding:15px 3px} .app{padding:10px} .page{padding:15px} } @media print{ body *{visibility:hidden} #receipt,#receipt *{visibility:visible} #receipt{position:absolute;left:0;top:0;width:100%;padding:20px} } </style>
+</head> <body>
+<!-- LOGIN SCREEN -->
+<section id="loginScreen" class="login-screen"> <div class="login-card"> <div class="logo">🛒</div> <h1 class="brand">🧾 Hisab</h1> <p class="tagline" id="tagline">Har dukandaar ka digital saathi</p> <div class="languages"> <button id="lang-en" class="active" onclick="setLanguage('en')">English</button> <button id="lang-hi" onclick="setLanguage('hi')">हिन्दी</button> <button id="lang-pa" onclick="setLanguage('pa')">ਪੰਜਾਬੀ</button> </div> <div class="field"> <label id="shopLabel" for="loginShop">Shop Name</label> <input id="loginShop" type="text" placeholder="Enter shop name" autocomplete="off"> </div> <div class="field"> <label id="pinLabel" for="loginPin">PIN (4 numbers)</label> <input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit PIN" autocomplete="off"> </div> <button class="primary" id="loginButton" onclick="doLogin()">Open My Shop</button> <div id="loginError" class="error"></div> <a class="create-link" href="#" onclick="showCreateAccount(event)" id="createLink"> New shop? Create account </a> <p class="small-note">Your shop data stays in this browser on this device.</p> </div>
+</section>
+<!-- CREATE ACCOUNT SCREEN -->
+<section id="createScreen" class="login-screen hidden">
+<div class="login-card">
+<div class="logo">🏪</div>
+<h1 class="brand">Create Shop</h1>
+<p class="tagline">Start managing your shop with Hisab</p>
+<div class="field">
+<label for="newShopName">Shop Name</label>
+<input id="newShopName" type="text" placeholder="Enter your shop name" autocomplete="off">
+</div>
+<div class="field">
+<label for="newShopPin">Create 4-digit PIN</label>
+<input id="newShopPin" type="password" inputmode="numeric"
+maxlength="4" placeholder="Create your PIN" autocomplete="new-password">
+</div>
+<div class="field">
+<label for="confirmShopPin">Confirm PIN</label>
+<input id="confirmShopPin" type="password" inputmode="numeric"
+maxlength="4" placeholder="Enter PIN again" autocomplete="new-password">
+</div>
+<button class="primary" onclick="createAccount()">Create My Account</button>
+<div id="createError" class="error"></div>
+<a class="create-link" href="#" onclick="backToLogin(event)">Back to Login</a>
+</div>
+</section>
+<!-- MAIN APPLICATION -->
+<main id="mainApp" class="app hidden">
+<header class="topbar">
+<div>
+<h2>🧾 Hisab</h2>
+<small id="welcomeText">Welcome</small>
+</div>
+<button class="action danger" onclick="logout()">Logout</button>
+</header>
+<nav class="nav">
+<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+<button onclick="showPage('add',this)">Add Stock</button>
+<button onclick="showPage('sell',this)">Sell / Bill</button>
+<button onclick="showPage('stock',this)">Stock</button>
+<button onclick="showPage('bills',this)">Bills</button>
+<button onclick="showPage('backup',this)">Backup</button>
+</nav>
+<!-- DASHBOARD -->
+<section id="dashboard" class="page">
+<h2>📊 Dashboard</h2>
+<div class="grid">
+<div class="stat"><small>Total Products</small><h2 id="totalProducts">0</h2></div>
+<div class="stat"><small>Stock Left</small><h2 id="stockLeft">0</h2></div>
+<div class="stat"><small>Items Sold</small><h2 id="itemsSold">0</h2></div>
+<div class="stat"><small>Total Profit</small><h2 id="totalProfit">₹0</h2></div>
+<div class="stat"><small>Today's Profit</small><h2 id="todayProfit">₹0</h2></div>
+<div class="stat"><small>Total Sales</small><h2 id="totalSales">₹0</h2></div>
+</div>
+<h3>⚠️ Low Stock Alerts</h3>
+<div id="lowAlerts" class="product-list"></div>
+<h3>⭐ Best Seller</h3>
+<div id="bestSeller" class="empty">No sales yet</div>
+</section>
+<!-- ADD STOCK -->
+<section id="add" class="page hidden">
+<h2>➕ Add / Update Stock</h2>
+<div class="form-grid">
+<input id="pName" placeholder="Product name">
+<input id="pBuy" type="number" min="0" step="0.01" placeholder="Purchase rate ₹">
+<input id="pSell" type="number" min="0" step="0.01" placeholder="Selling price ₹">
+<input id="pQty" type="number" min="1" step="1" placeholder="Quantity">
+<input id="pExpiry" type="date" title="Expiry date">
+<input id="pLow" type="number" min="0" value="5" placeholder="Low stock limit">
+<input id="pSupplier" placeholder="Supplier name">
+</div>
+<button class="action" onclick="addProduct()">Save Product</button>
+<p id="addMessage"></p>
+</section>
+<!-- SELL -->
+<section id="sell" class="page hidden">
+<h2>🛍️ Sell / Create Bill</h2>
+<div class="form-grid">
+<select id="sellProduct"></select>
+<input id="sellQty" type="number" min="1" value="1" placeholder="Quantity">
+</div>
+<button class="action" onclick="addToCart()">Add to Cart</button>
+<h3>Cart</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr>
+</thead>
+<tbody id="cartRows"></tbody>
+</table>
+</div>
+<div class="row">
+<input id="customerName" placeholder="Customer name (optional)">
+<div class="total" id="cartTotal">Total: ₹0</div>
+</div>
+<button class="action" onclick="checkout()">Complete Sale</button>
+<button class="action secondary" onclick="clearCart()">Clear Cart</button>
+<div id="checkoutMessage"></div>
+</section>
+<!-- STOCK -->
+<section id="stock" class="page hidden">
+<h2>📦 Stock Management</h2>
+<input class="search" id="stockSearch" placeholder="Search product..." oninput="renderStock()">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Product</th><th>Buy</th><th>Sell</th><th>Quantity</th>
+<th>Expiry</th><th>Supplier</th><th>Actions</th>
+</tr>
+</thead>
+<tbody id="stockRows"></tbody>
+</table>
+</div>
+</section>
+<!-- BILLS -->
+<section id="bills" class="page hidden">
+<h2>🧾 Bill History</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Bill No.</th><th>Date</th><th>Customer</th>
+<th>Items</th><th>Total</th><th>Profit</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="billRows"></tbody>
+</table>
+</div>
+</section>
+<!-- BACKUP -->
+<section id="backup" class="page hidden">
+<h2>💾 Backup & Restore</h2>
+<p>Download a backup of this shop's data.</p>
+<button class="action" onclick="downloadBackup()">Download Backup</button>
+<div class="field">
+<label>Choose your backup JSON file</label>
+<input type="file" id="restoreFile" accept=".json,application/json">
+</div>
+<button class="action secondary" onclick="restoreBackup()">Restore Backup</button>
+<p id="backupMessage"></p>
+<div class="notice">
+Each shop has separate local data. Download backups regularly.
+If browser data is cleared, your saved data may be lost.
+</div>
+</section>
+</main>
+<div id="receipt" class="hidden"></div>
+<script>
+"use strict";
+/* ==================================================
+HISAB ACCOUNT SYSTEM
+Every browser/device has its own account list.
+Every account has its own separate shop data.
+================================================== */
+const ACCOUNT_KEY = "hisab_accounts_independent_v5";
+let shopAccounts = [];
+let shopAccount = null;
+let products = [];
+let bills = [];
+let cart = [];
+let billCounter = 1;
+let language = "en";
+const translations = {
+en:{
+tagline:"Har dukandaar ka digital saathi",
+shop:"Shop Name",
+pin:"PIN (4 numbers)",
+login:"Open My Shop",
+create:"New shop? Create account",
+wrong:"Incorrect shop name or PIN."
+},
+hi:{
+tagline:"हर दुकानदार का डिजिटल साथी",
+shop:"दुकान का नाम",
+pin:"4 अंकों का PIN",
+login:"मेरी दुकान खोलें",
+create:"नई दुकान? खाता बनाएं",
+wrong:"दुकान का नाम या PIN गलत है।"
+},
+pa:{
+tagline:"ਹਰ ਦੁਕਾਨਦਾਰ ਦਾ ਡਿਜੀਟਲ ਸਾਥੀ",
+shop:"ਦੁਕਾਨ ਦਾ ਨਾਮ",
+pin:"4 ਅੰਕਾਂ ਦਾ PIN",
+login:"ਮੇਰੀ ਦੁਕਾਨ ਖੋਲ੍ਹੋ",
+create:"ਨਵੀਂ ਦੁਕਾਨ? ਖਾਤਾ ਬਣਾਓ",
+wrong:"ਦੁਕਾਨ ਦਾ ਨਾਮ ਜਾਂ PIN ਗਲਤ ਹੈ।"
+}
+};
+function makeId(){
+if(window.crypto && crypto.randomUUID){
+return crypto.randomUUID();
+}
+return Date.now().toString(36)+Math.random().toString(36).slice(2);
+}
+function accountStorageKey(id){
+return "hisab_shop_data_"+id;
+}
+function loadAccounts(){
+try{
+const saved=JSON.parse(localStorage.getItem(ACCOUNT_KEY));
+shopAccounts=Array.isArray(saved)?saved:[];
+}catch(e){
+shopAccounts=[];
+}
+}
+function saveAccounts(){
+localStorage.setItem(ACCOUNT_KEY,JSON.stringify(shopAccounts));
+}
+/* LANGUAGE */
+function setLanguage(lang){
+language=lang;
+const t=translations[lang];
+document.getElementById("tagline").textContent=t.tagline;
+document.getElementById("shopLabel").textContent=t.shop;
+document.getElementById("pinLabel").textContent=t.pin;
+document.getElementById("loginButton").textContent=t.login;
+document.getElementById("createLink").textContent=t.create;
+["en","hi","pa"].forEach(x=>{
+document.getElementById("lang-"+x).classList.toggle("active",x===lang);
+});
+}
+/* ACCOUNT CREATION */
+function showCreateAccount(e){
+if(e)e.preventDefault();
+document.getElementById("loginScreen").classList.add("hidden");
+document.getElementById("createScreen").classList.remove("hidden");
+document.getElementById("createError").textContent="";
+}
+function backToLogin(e){
+if(e)e.preventDefault();
+document.getElementById("createScreen").classList.add("hidden");
+document.getElementById("loginScreen").classList.remove("hidden");
+}
+function createAccount(){
+const name=document.getElementById("newShopName").value.trim();
+const pin=document.getElementById("newShopPin").value.trim();
+const confirmPin=document.getElementById("confirmShopPin").value.trim();
+const error=document.getElementById("createError");
+error.textContent="";
+if(name.length<2){
+error.textContent="Shop name must have at least 2 characters.";
+return;
+}
+if(!/^\d{4}$/.test(pin)){
+error.textContent="PIN must contain exactly 4 numbers.";
+return;
+}
+if(pin!==confirmPin){
+error.textContent="PINs do not match.";
+return;
+}
+loadAccounts();
+const duplicate=shopAccounts.some(a=>
+a.name.toLowerCase()===name.toLowerCase()
+);
+if(duplicate){
+error.textContent="This shop name is already registered on this device. Choose another name.";
+return;
+}
+const newAccount={
+id:makeId(),
+name:name,
+pin:pin,
+createdAt:new Date().toISOString()
+};
+shopAccounts.push(newAccount);
+saveAccounts();
+// Create a completely separate empty data area for this shop.
+localStorage.setItem(accountStorageKey(newAccount.id),JSON.stringify({
+products:[],
+bills:[],
+billCounter:1
+}));
+document.getElementById("newShopName").value="";
+document.getElementById("newShopPin").value="";
+document.getElementById("confirmShopPin").value="";
+document.getElementById("createScreen").classList.add("hidden");
+document.getElementById("loginScreen").classList.remove("hidden");
+document.getElementById("loginShop").value=name;
+document.getElementById("loginPin").value="";
+alert("Account created successfully! Now enter your PIN to log in.");
+document.getElementById("loginPin").focus();
+}
+/* LOGIN */
+function doLogin(){
+loadAccounts();
+const name=document.getElementById("loginShop").value.trim();
+const pin=document.getElementById("loginPin").value.trim();
+const account=shopAccounts.find(a=>
+a.name.toLowerCase()===name.toLowerCase() && a.pin===pin
+);
+if(!account){
+document.getElementById("loginError").textContent=translations[language].wrong;
+return;
+}
+shopAccount=account;
+document.getElementById("loginError").textContent="";
+document.getElementById("loginScreen").classList.add("hidden");
+document.getElementById("createScreen").classList.add("hidden");
+document.getElementById("mainApp").classList.remove("hidden");
+document.getElementById("welcomeText").textContent="Welcome, "+shopAccount.name;
+loadData();
+renderAll();
+}
+/* LOGOUT */
+function logout(){
+shopAccount=null;
+cart=[];
+document.getElementById("mainApp").classList.add("hidden");
+document.getElementById("loginScreen").classList.remove("hidden");
+document.getElementById("loginShop").value="";
+document.getElementById("loginPin").value="";
+document.getElementById("loginError").textContent="";
+}
+/* SHOP DATA */
+function loadData(){
+if(!shopAccount)return;
+try{
+const data=JSON.parse(localStorage.getItem(accountStorageKey(shopAccount.id)));
+products=Array.isArray(data?.products)?data.products:[];
+bills=Array.isArray(data?.bills)?data.bills:[];
+billCounter=Number(data?.billCounter)||1;
+}catch(e){
+products=[];
+bills=[];
+billCounter=1;
+}
+cart=[];
+}
+function saveData(){
+if(!shopAccount)return;
+localStorage.setItem(accountStorageKey(shopAccount.id),JSON.stringify({
+products:products,
+bills:bills,
+billCounter:billCounter
+}));
+}
+/* NAVIGATION */
+function showPage(page,button){
+document.querySelectorAll("main .page").forEach(x=>x.classList.add("hidden"));
+document.getElementById(page).classList.remove("hidden");
+document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+if(button)button.classList.add("active");
+renderAll();
+}
+/* HELPERS */
+function money(value){
+return "₹"+Number(value||0).toFixed(2);
+}
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+/* ADD PRODUCT */
+function addProduct(){
+const name=document.getElementById("pName").value.trim();
+const buy=Number(document.getElementById("pBuy").value);
+const sell=Number(document.getElementById("pSell").value);
+const qty=Number(document.getElementById("pQty").value);
+const low=Number(document.getElementById("pLow").value||5);
+if(!name || !Number.isFinite(buy) || !Number.isFinite(sell) ||
+buy<0 || sell<0 || !Number.isInteger(qty) || qty<1){
+alert("Enter a product name, valid prices and quantity.");
+return;
+}
+const existing=products.find(p=>p.name.toLowerCase()===name.toLowerCase());
+if(existing){
+existing.qty+=qty;
+existing.buy=buy;
+existing.sell=sell;
+existing.expiry=document.getElementById("pExpiry").value;
+existing.low=low;
+existing.supplier=document.getElementById("pSupplier").value.trim();
+}else{
+products.push({
+id:makeId(),
+name:name,
+buy:buy,
+sell:sell,
+qty:qty,
+expiry:document.getElementById("pExpiry").value,
+low:low,
+supplier:document.getElementById("pSupplier").value.trim()
+});
+}
+saveData();
+["pName","pBuy","pSell","pQty","pExpiry","pSupplier"].forEach(id=>{
+document.getElementById(id).value="";
+});
+document.getElementById("pLow").value=5;
+document.getElementById("addMessage").textContent="Product saved successfully.";
+renderAll();
+}
+/* STOCK */
+function renderStock(){
+const query=(document.getElementById("stockSearch")?.value||"").toLowerCase();
+const rows=products.filter(p=>p.name.toLowerCase().includes(query));
+document.getElementById("stockRows").innerHTML=rows.map(p=>`
+<tr>
+<td>${safe(p.name)}</td>
+<td>${money(p.buy)}</td>
+<td>${money(p.sell)}</td>
+<td>${p.qty}</td>
+<td>${safe(p.expiry||"-")}</td>
+<td>${safe(p.supplier||"-")}</td>
+<td>
+<button class="action secondary" onclick="restock('${p.id}')">Restock</button>
+<button class="action danger" onclick="deleteProduct('${p.id}')">Delete</button>
+</td>
+</tr>
+`).join("")||'<tr><td colspan="7" class="empty">No products found.</td></tr>';
+}
+function restock(id){
+const p=products.find(x=>x.id===id);
+if(!p)return;
+const amount=Number(prompt("How many units are you adding?"));
+if(!Number.isInteger(amount)||amount<1)return;
+p.qty+=amount;
+saveData();
+renderAll();
+}
+function deleteProduct(id){
+if(!confirm("Delete this product?"))return;
+products=products.filter(p=>p.id!==id);
+saveData();
+renderAll();
+}
+/* SELL */
+function renderProductSelect(){
+const select=document.getElementById("sellProduct");
+const old=select.value;
+select.innerHTML=products.filter(p=>p.qty>0).map(p=>
+`<option value="${p.id}">${safe(p.name)} — ${money(p.sell)} (${p.qty} left)</option>`
+).join("");
+if([...select.options].some(o=>o.value===old)){
+select.value=old;
+}
+if(!select.options.length){
+select.innerHTML='<option value="">No stock available</option>';
+}
+}
+function addToCart(){
+const id=document.getElementById("sellProduct").value;
+const p=products.find(x=>x.id===id);
+const qty=Number(document.getElementById("sellQty").value);
+if(!p||!Number.isInteger(qty)||qty<1){
+alert("Select a product and valid quantity.");
+return;
+}
+const already=cart.find(x=>x.productId===id);
+if(qty+(already?.qty||0)>p.qty){
+alert("Not enough stock available.");
+return;
+}
+if(already){
+already.qty+=qty;
+}else{
+cart.push({
+productId:p.id,
+name:p.name,
+qty:qty,
+price:p.sell,
+buy:p.buy
+});
+}
+renderCart();
+}
+function renderCart(){
+const rows=document.getElementById("cartRows");
+rows.innerHTML=cart.map((x,i)=>`
+<tr>
+<td>${safe(x.name)}</td>
+<td>${x.qty}</td>
+<td>${money(x.price
